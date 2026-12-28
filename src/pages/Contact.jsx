@@ -6,6 +6,7 @@ export default function Contact() {
   const { t } = useLang();
   const [params] = useSearchParams();
   const subject = params.get("sujet") || "";
+  const presetMessage = params.get("message") || "";
 
   const send = (e) => {
     e.preventDefault();
@@ -41,7 +42,7 @@ export default function Contact() {
         </dl>
       </div>
 
-      <form className="form" onSubmit={send} key={subject}>
+      <form className="form" onSubmit={send} key={subject + presetMessage}>
         <label>
           {t("Nom")}
           <input name="nom" required />
@@ -58,7 +59,8 @@ export default function Contact() {
           {t("Message")}
           <textarea
             name="message"
-            rows="5"
+            rows="6"
+            defaultValue={presetMessage}
             placeholder={t("Dates, nombre de personnes, envies")}
             required
           />

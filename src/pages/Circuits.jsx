@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useLang } from "../i18n.jsx";
 import Filters from "../components/Filters.jsx";
+import CircuitsIntro from "../components/CircuitsIntro.jsx";
+import OfferModal from "../components/OfferModal.jsx";
 import { CIRCUITS, CIRCUIT_DESC, THEMES, bg } from "../data.js";
 
 const themeImage = (theme) => THEMES.find(([name]) => name === theme)?.[2] || "03/circuit1.jpg";
@@ -8,12 +11,14 @@ const themeImage = (theme) => THEMES.find(([name]) => name === theme)?.[2] || "0
 export default function Circuits() {
   const { t } = useLang();
   const [params, setParams] = useSearchParams();
+  const [selected, setSelected] = useState(null);
   const theme = params.get("theme") || "";
   const region = params.get("region") || "";
   const found = CIRCUITS.filter(([, th, r]) => (!theme || th === theme) && (!region || r === region));
 
   return (
     <section className="circuits-page">
+      <CircuitsIntro />
       <h2>{t("Nos circuits")}</h2>
       <div className="search">
         <Filters
@@ -29,7 +34,7 @@ export default function Circuits() {
       </div>
 
       <div className="circuit-list">
-        {found.map(([name, th, r, route]) => (
+        {found.map(([name, th, r, route, offer]) => (
           <article className="circuit-card" key={name} tabIndex={0}>
             <div className="circuit-inner">
               <div className="circuit-face circuit-front" style={bg(themeImage(th))}>
@@ -48,15 +53,27 @@ export default function Circuits() {
                 <div className="circuit-back-content">
                   <p className="circuit-kicker">{t(th)} · {t(r)}</p>
                   <h3>{t(name)}</h3>
+                  <div className="circuit-meta">
+                    <span>{t(offer.duration)}</span>
+                    <span>{offer.dates}</span>
+                    <span className={`circuit-vehicle circuit-vehicle-${offer.vehicle.status}`}>
+                      {offer.vehicle.status === "included"
+                        ? t("Véhicule inclus")
+                        : offer.vehicle.status === "conditional"
+                          ? t("Véhicule sous réserve")
+                          : t("Sans véhicule privé")}
+                    </span>
+                  </div>
                   <p className="circuit-route-full"><strong>{t("Trajet")} :</strong> {route}</p>
                   <p className="circuit-desc">{t(CIRCUIT_DESC)}</p>
                   <div className="circuit-actions">
-                    <Link
+                    <button
+                      type="button"
                       className="btn circuit-cta"
-                      to={`/contact?sujet=${encodeURIComponent(t("Devis") + " : " + t(name))}`}
+                      onClick={() => setSelected(found.find(([n]) => n === name))}
                     >
                       {t("Demander un devis")}
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -74,6 +91,8 @@ export default function Circuits() {
           .
         </p>
       )}
+
+      <OfferModal circuit={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }
