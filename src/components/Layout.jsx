@@ -18,7 +18,7 @@ export default function Layout({ children }) {
     <div className="mt">
       <header>
         <Link className="logo" to="/">
-          Madagascar Touring
+          Madagascar Touring Company
         </Link>
         <nav>
           {LINKS.map(([to, label]) => (

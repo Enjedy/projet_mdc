@@ -26,7 +26,7 @@ export function About() {
       <div className="about-photo" style={bg("03/circuit4.jpg")} aria-hidden="true" />
       <div>
         <h2>{t("Une équipe d’ici")}</h2>
-        <p className="lead">{t("Madagascar Touring vous aide à préparer votre voyage à Madagascar.")}</p>
+        <p className="lead">{t("Madagascar Touring Company vous aide à préparer votre voyage à Madagascar.")}</p>
         <ul>
           {VALUES.map(([h, p]) => (
             <li key={h}>
